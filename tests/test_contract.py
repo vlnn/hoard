@@ -90,6 +90,7 @@ def test_a_kind_needs_only_storages_fields_and_evidence():
         ({"subtitle": "author"}, "subtitle should be callable or None"),
         ({"storages": (Storage("library", roots_from("library"), read_nothing, sleeps="yes"),)}, "sleeps should be a bool"),
         ({"updated": "later"}, "updated should be callable or None"),
+        ({"gather": "sweep"}, "gather should name a verb of the kind"),
     ],
 )
 def test_a_malformed_kind_fails_when_built(overrides, reason):

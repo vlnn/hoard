@@ -51,10 +51,11 @@ def update(
     full: bool = False,
     on_progress: Optional[Callable[[int], None]] = None,
 ) -> int:
-    from hoard import _index
+    from hoard import _gather, _index
 
     con, ctx = opened(kind, ctx)
     try:
+        _gather.run(con, kind, ctx)
         found = _index.update(con, kind, ctx, on_progress or _index.ignore_progress, full)
         _standards.refresh(con, kind, ctx)
         return found
