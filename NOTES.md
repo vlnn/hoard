@@ -309,3 +309,16 @@ window swapped `_requery.reopen` out for the call, the one private import in kob
 - **`api.act(..., follow_up=callable)`.** When the verb's reply carries a `then` query, hoard
   calls `follow_up(query)` and does not run `osascript`. Without it nothing changes: Alfred is
   reopened as before, so `hoard.py act` and every existing kind behave the same.
+
+## 1.13.0: a verb every update runs first
+
+Kobold keeps one library folder and lets other folders, Downloads say, bring books into it. The
+files have to be moved before the storages are read, so that the same update lists them where they
+now are, and the move has to be a batch that undo takes back. `updated` runs too late for the
+first and has no journal for the second.
+
+- **`Kind.gather="verb name"`.** `api.update` runs that verb of the kind before it reads the
+  storages, with everything the index holds as of the last update, and records the changes it
+  returns as one batch under the verb's own name, so `undo` names it and reverses it as it would
+  after ↩. An update that follows a verb, an undo or `fix` does not gather. A verb that raises is
+  logged as `gather: …` and the update goes on.

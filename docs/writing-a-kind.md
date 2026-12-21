@@ -198,6 +198,14 @@ A front end that is not Alfred's search bar, a window that stays open say, passe
 `api.act(kind, verb, ids, ctx, follow_up=show)`: hoard hands the `then` query to `show` and leaves
 Alfred where it is.
 
+`gather="pack"` names a verb that every asked-for update runs by itself, before it reads the
+storages: the background update and `update` from a terminal, not the one that follows a verb, an
+undo or `fix`. The verb gets everything the index holds as of the last update and returns its
+changes as it would after ↩; they are one batch in the journal, and `undo` takes it back. It is for
+what should arrive without being asked, files moved out of an inbox folder say. Since the storages
+have not been read yet, the verb looks at the folders itself for what is new. If it raises, the
+update goes on and the error goes to the worker log.
+
 ## 6. Commands
 
 A command is a first word that lists a subset with its own ↩:

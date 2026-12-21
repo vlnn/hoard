@@ -248,6 +248,7 @@ class _KindRecord(NamedTuple):
     suggest: Optional[Callable[[Sequence[Found], Context], Sequence[Suggestion]]] = None
     tagged: Optional[Callable[[Found, Change, Context], None]] = None
     updated: Optional[Callable[[Sequence[Found], Context], None]] = None
+    gather: Optional[str] = None
 
 
 class Kind(_KindRecord):
@@ -314,6 +315,7 @@ def problems(kind: Kind) -> list:
         (kind.suggest is None or callable(kind.suggest), "suggest should be callable or None"),
         (kind.tagged is None or callable(kind.tagged), "tagged should be callable or None"),
         (kind.updated is None or callable(kind.updated), "updated should be callable or None"),
+        (kind.gather is None or kind.gather in kind.verbs, "gather should name one of the kind's verbs, or be None"),
         (all(isinstance(value, str) for value in kind.labels.values()), "labels should be strings"),
         (kind.ground is None or callable(kind.ground), "ground should be callable with the context, or None"),
         (kind.escort is None or callable(kind.escort), "escort should be callable or None"),
