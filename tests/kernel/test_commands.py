@@ -97,6 +97,13 @@ def test_rnd_lists_entities_in_some_order(library):
     assert titles == ["Dune", "Dune Messiah", "Ubik"], "rnd should list entities, here all three"
 
 
+def test_stats_names_the_workflow_version_a_build_wrote(library, mocker):
+    mocker.patch("hoard._built.workflow_version", return_value="0.3.0+pr7.abc1234")
+    assert lines(FakeKind, library, "stats")[-1] == f"» {FakeKind.name} 0.3.0+pr7.abc1234 · hoard {__version__} | schema v{len(_db.MIGRATIONS)}", (
+        "an installed workflow should say which build of the kind it is, before the kernel's version"
+    )
+
+
 def test_stats_counts_each_storage(library):
     assert lines(FakeKind, library, "stats") == [
         "» 3 notes",

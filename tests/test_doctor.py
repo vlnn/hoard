@@ -32,6 +32,19 @@ def test_doctor_grades_missing_sqlite_features(ctx, mocker, missing, check, stat
     assert report.ok is ok, f"a missing {check} should {'not ' if ok else ''}fail doctor"
 
 
+def values(report):
+    return {check.name: check.value for check in report.checks}
+
+
+def test_doctor_names_the_workflow_version_a_build_wrote(ctx, mocker):
+    mocker.patch("hoard._built.workflow_version", return_value="0.3.0")
+    assert values(api.doctor(FakeKind, ctx))[FakeKind.name] == "0.3.0", "an installed workflow should say which build of the kind it is"
+
+
+def test_doctor_in_a_checkout_names_no_workflow_version(ctx):
+    assert FakeKind.name not in values(api.doctor(FakeKind, ctx)), "without a build there is no workflow version to report"
+
+
 def test_doctor_reports_each_storage_root(ctx, satchel):
     satchel.rmdir()
     report = statuses(api.doctor(FakeKind, ctx))
