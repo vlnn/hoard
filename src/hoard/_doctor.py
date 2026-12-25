@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from typing import NamedTuple
 
-from hoard import _db, _models
+from hoard import _built, _db, _models
 from hoard.contract import Context, Kind, Storage
 
 LABELS = {"ok": "ok", "warn": "warn", "fail": "FAIL"}
@@ -103,6 +103,11 @@ def kernel_check() -> Check:
     return Check("hoard", hoard.__version__, "ok")
 
 
+def workflow_checks(kind: Kind) -> list:
+    built = _built.workflow_version()
+    return [Check(kind.name, built, "ok")] if built else []
+
+
 def passed(found: list, name: str) -> bool:
     return any(check.name == name and check.status == "ok" for check in found)
 
@@ -133,7 +138,7 @@ def server_check(ctx: Context, role: str) -> Check:
 
 
 def checks(kind: Kind, ctx: Context, settings=()) -> Report:
-    found = [kernel_check(), python_check(), *sqlite_checks()]
+    found = [*workflow_checks(kind), kernel_check(), python_check(), *sqlite_checks()]
     found += [folder_check("data folder", ctx.data), folder_check("cache folder", ctx.cache)]
     found += [setting_check(ctx, variable, label) for variable, label in settings]
     for storage in kind.storages:

@@ -4,7 +4,7 @@ import sqlite3
 import time
 
 import hoard
-from hoard import _db, _fold, _journal, _models, _plan, _rows, _search, _trash
+from hoard import _built, _db, _fold, _journal, _models, _plan, _rows, _search, _trash
 from hoard.contract import Command, Context, Kind, everything
 from hoard.items import Head, Item
 
@@ -67,13 +67,18 @@ def storage_head(con: sqlite3.Connection, name: str, mounted: tuple) -> Head:
     return Head(f"stats:{name}", f"{name}: {count}", f"{reach} · updated {ago(row[0] if row else None)}")
 
 
+def versions_told(kind: Kind) -> str:
+    built = _built.workflow_version()
+    return " · ".join([*([f"{kind.name} {built}"] if built else []), f"hoard {hoard.__version__}"])
+
+
 def stats_rows(con, kind, ctx, words) -> tuple:
     (entities,) = con.execute("SELECT count(*) FROM entities").fetchone()
     mounted = _fold.mounted_roots(kind, ctx)
     return (
         Head("stats", _rows.counted(kind, entities)),
         *(storage_head(con, s.name, mounted[s.name]) for s in kind.storages),
-        Head("stats:hoard", f"hoard {hoard.__version__}", f"schema v{_db.schema_version(con)}"),
+        Head("stats:hoard", versions_told(kind), f"schema v{_db.schema_version(con)}"),
     )
 
 
